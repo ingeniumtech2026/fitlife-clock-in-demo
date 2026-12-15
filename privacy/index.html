@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy notice · FitLife clock-in</title>
+  <meta name="description" content="Template privacy notice for the FitLife instructor clock-in demo, written with Jamaica's Data Protection Act, 2020 in mind.">
+  <meta name="theme-color" content="#050914">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="../icons/favicon.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="app">
+    <div class="chrome">
+      <div class="demo-bar">Demo · template, not legal advice</div>
+      <header class="top">
+        <a class="brand" href="../" aria-label="FitLife home">
+          <img src="../assets/logo.png" alt="Fit Life and Fashion International">
+        </a>
+        <time id="live-clock">—</time>
+      </header>
+    </div>
+    <main class="legal">
+      <button type="button" class="text-btn back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+      <p class="draft">Template · attorney review required · version 2026-12-14.1</p>
+      <h1>Privacy notice</h1>
+      <p>Effective 14 December 2026. This notice is a template for the FitLife clock-in demo. It is written with Jamaica's Data Protection Act, 2020 in mind. It is not legal advice, and a Jamaican attorney should review it before anyone relies on it for real employment records.</p>
+      <p><strong>Controller (placeholder):</strong> FitLife (business name to be confirmed). The company that employs the instructors will be the data controller. Ingenium Technologies built this demo and is not the controller.</p>
+
+      <h2>1. What this demo collects</h2>
+      <ul>
+        <li>Your name, as you pick or type it.</li>
+        <li>A 4-digit PIN, stored only as a salted hash. The digits are not kept.</li>
+        <li>Clock-in and clock-out times, the shift they belong to, and whether you were early, on time, or late against that shift.</li>
+        <li>Location only at the moment you tap Clock in or Clock out: latitude, longitude, accuracy, and distance from the studio pin, plus whether the fix was inside the pin. The app does not watch your location in the background and does not track you between punches.</li>
+        <li>The time you accepted this notice, and the policy version you accepted.</li>
+        <li>Correction requests you send, and any later amendment. The original punch is kept.</li>
+        <li>A short audit note when a manager changes a pin, turns on a test override, exports a file, or amends a record.</li>
+      </ul>
+      <p>This demo does not ask for your phone number, email, photo, or contacts. It does not record a device fingerprint. The browser may keep ordinary technical data needed to open the page, such as the fact that a service worker was installed.</p>
+
+      <h2>2. Why, and the proposed lawful basis</h2>
+      <p>The only purpose is attendance and payroll: who worked, when, and whether the phone was at the studio at the punch. It is not used for marketing and it is not sold.</p>
+      <p>Proposed basis, <strong>to be confirmed by counsel</strong> before real use:</p>
+      <ul>
+        <li>Name, shifts, and punch times: the employment relationship (performing the contract) and keeping records needed for pay. Where a law requires those records to be kept, that legal duty is also a basis.</li>
+        <li>The location check at the moment of a punch: your consent, given on the consent screen. Consent under the Act must be informed, specific, and freely given, and you can withdraw it the same way. If you withdraw it, this demo cannot confirm you were at the gym.</li>
+        <li>The PIN hash: securing the attendance record so someone else cannot clock in as you.</li>
+      </ul>
+      <p>Consent for location is separate from the decision to employ you. Refusing it means this particular app cannot record a GPS punch. It should not be used as a hidden condition for unrelated matters.</p>
+
+      <h2>3. Who can see it</h2>
+      <ul>
+        <li>You, in My data, after your PIN.</li>
+        <li>A FitLife manager who has the manager PIN, for attendance and for correction requests.</li>
+        <li>Payroll staff, if a manager exports a file and sends it to them.</li>
+      </ul>
+      <p>Names are visible on the sign-in screen of this phone because you pick a name before the PIN. Records are not sold and are not shared for advertising.</p>
+
+      <h2>4. How long it is kept</h2>
+      <p>The Act says personal data must not be kept longer than necessary for the purpose. It does not set one retention period for employment records. <strong>Proposed, and to be confirmed:</strong></p>
+      <ul>
+        <li>Attendance and payroll records (name, times, shift, inside/outside result, amendments): while you work with FitLife, and for seven (7) years after you leave, so pay records can still be checked.</li>
+        <li>Raw GPS coordinates, accuracy, and the metre distance: 90 days from the punch, then reduced to the inside/outside result. The exact coordinates are then deleted from this demo.</li>
+        <li>Wrong-PIN lockouts: cleared when you sign in, or when the cooldown ends.</li>
+      </ul>
+      <p>This demo keeps data in the browser on the phone until you reset sample data or clear the site. It does not run a separate deletion job on a server.</p>
+
+      <h2>5. Security</h2>
+      <ul>
+        <li>The live site is served over HTTPS.</li>
+        <li>PINs are stored as a salted hash, not as digits.</li>
+        <li>Five wrong PINs lock that sign-in for 60 seconds.</li>
+        <li>The manager view needs its own PIN.</li>
+        <li>A manager can change a punch only with a written reason, and the original is kept.</li>
+        <li>Manager exports, pin changes, overrides, and amendments are written to an audit log on this phone.</li>
+      </ul>
+
+      <h2>6. Your rights</h2>
+      <p>Under the Data Protection Act, 2020 you can, in writing:</p>
+      <ul>
+        <li><strong>Access</strong> (section 6): ask whether your data is held, why, and who sees it, and ask for a copy. The controller should answer within 30 days. In this demo, My data and Export my records are the on-phone copy.</li>
+        <li><strong>Rectification</strong> (section 13): ask for an error to be corrected. The controller should decide within 30 days. Use Request a correction. A manager amends the punch only with a reason. The original time stays on the record. If no change is made, that decision is noted with the data.</li>
+        <li><strong>Stop certain processing</strong> (section 11): in the cases the Act lists, including where processing is likely to cause substantial, unwarranted damage or distress, or data is kept too long.</li>
+        <li><strong>Withdraw location consent</strong> (section 9): clear this site's data, or ask the contact below. Clock-in with GPS will then stop until another method is agreed.</li>
+        <li><strong>Complain</strong> to the Office of the Information Commissioner of Jamaica if you are not satisfied. The office publishes its details at <a href="https://oic.gov.jm/">oic.gov.jm</a>.</li>
+      </ul>
+      <p>This app does not make a solely automated decision about hiring, firing, or pay. A late flag is a note on the time record for a person to review.</p>
+
+      <h2>7. Children</h2>
+      <p>This app is for adult instructors. It is not directed at children, and a child's data should not be entered.</p>
+
+      <h2>8. Transfers outside Jamaica</h2>
+      <p>This demo stores attendance in the browser on the phone. It does not send punches to a server. If a later version stores data outside Jamaica, the eighth data protection standard requires an adequate level of protection, or another condition in that standard (for example your consent, or a contract with appropriate clauses). That must be confirmed before any such transfer. GitHub Pages, if used to host the empty app, serves the pages but does not receive the punch records from this demo.</p>
+
+      <h2>9. Data protection contact</h2>
+      <p><strong>Placeholder, to be confirmed:</strong> the data protection officer or other contact at FitLife (business name to be confirmed). Until that person is named, do not send real staff records through this demo. Questions about the demo build can go to Ingenium Technologies, the builder, who is not the controller.</p>
+
+      <h2>10. Changes</h2>
+      <ul>
+        <li><strong>2026-12-14.1</strong> — 14 December 2026. First template version: attendance purpose, punch-time location only, 90-day raw GPS proposal, seven-year payroll proposal, consent screen, My data, and correction requests.</li>
+      </ul>
+      <p>If the version changes, the app asks you to accept the new notice before the next clock-in.</p>
+      <p class="dated">Template · version 2026-12-14.1 · effective 14 December 2026 · FitLife clock-in demo</p>
+      <p><a href="../terms/">Terms of use</a></p>
+      <p><button type="button" class="text-btn back" id="back-foot">Back</button></p>
+    </main>
+    <footer class="foot">
+      <p>Demo built by Ingenium Technologies</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var node = document.getElementById("live-clock");
+      if (!node) return;
+      var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Jamaica", hour: "numeric", minute: "2-digit" });
+      var tick = function () { node.textContent = fmt.format(new Date()); };
+      tick();
+      setInterval(tick, 1000);
+    })();
+    (function () {
+      function back() {
+        if (history.length > 1) history.back();
+        else location.href = "../";
+      }
+      document.getElementById("back").addEventListener("click", back);
+      document.getElementById("back-foot").addEventListener("click", back);
+    })();
+  </script>
+</body>
+</html>
