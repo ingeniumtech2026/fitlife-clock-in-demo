@@ -1,3 +1,4 @@
+import { peekAddress, reverseGeocode } from "./geocode.js";
 import { pinsMatch } from "./pin.js";
 import { createStore } from "./store.js";
 import {
@@ -19,6 +20,8 @@ import {
   parts,
   planPunch,
   punchCopy,
+  punchPlaceLine,
+  mapsLink,
   timingLabel,
   ymdKey,
 } from "./logic.js";
@@ -48,6 +51,7 @@ const state = {
   managerFails: 0,
   managerLockUntil: 0,
   confirm: null,
+  here: null,
   fix: null,
   locSeq: 0,
   shiftId: null,
@@ -117,6 +121,7 @@ function show(screen, mode) {
   }
   remember(mode);
   render();
+  if (screen === "clock") previewHere();
 }
 
 function applyHistory(data) {
@@ -135,6 +140,7 @@ function applyHistory(data) {
   state.locSeq += 1;
   depth = data.depth || 0;
   render();
+  if (state.screen === "clock") previewHere();
 }
 
 function goBack() {
@@ -405,15 +411,12 @@ function shiftCard(shift, now) {
 
 function whereDetail(punch) {
   if (!punch) return "";
-  const bits = [];
-  if (punch.sample) bits.push("Sample");
-  if (punch.blocked) bits.push(blockReasonLabel(punch.blockReason));
-  else if (punch.managerOverride) bits.push("Manager override");
-  else if (punch.onSite) bits.push("At the studio");
-  if (punch.timing) bits.push(timingLabel(punch.timing, punch.timingMinutes));
-  if (punch.distanceM != null) bits.push(formatDistance(punch.distanceM));
-  if (punch.accuracyM != null) bits.push(`accuracy ${Math.round(punch.accuracyM)} m`);
-  return `<p class="meta-line">${esc(bits.filter(Boolean).join(" · "))}</p>`;
+  const extra = [];
+  if (punch.sample) extra.push("Sample");
+  if (punch.managerOverride) extra.push("Manager override");
+  if (punch.timing) extra.push(timingLabel(punch.timing, punch.timingMinutes));
+  const map = mapsLink(punch.latitude, punch.longitude);
+  return `<p class="meta-line">${esc(punchPlaceLine(punch))}${extra.length ? ` · ${esc(extra.join(" · "))}` : ""}</p>${map ? `<a class="map" href="${esc(map)}" target="_blank" rel="noopener noreferrer">Map of this fix</a>` : ""}`;
 }
 
 function blockedList(rows) {
@@ -421,48 +424,47 @@ function blockedList(rows) {
   const items = rows.map((punch) => `<li class="blocked">
       <span class="when">${esc(formatExact(punch.at))}</span>
       <span class="what">${punch.action === "in" ? "Clock-in blocked" : "Clock-out blocked"}</span>
-      <span class="meta">${esc(blockReasonLabel(punch.blockReason))}${punch.distanceM != null ? ` · ${esc(formatDistance(punch.distanceM))}` : ""}</span>
+      <span class="meta">${esc(punchPlaceLine(punch))}</span>
     </li>`).join("");
   return `<section class="log-block"><h2>Blocked attempts</h2><ol class="log">${items}</ol></section>`;
 }
 
+function herePlaceName(here, gym) {
+  if (!here || here.checking || !gym) return "";
+  const inside = here.onSite || (here.distanceM != null && here.distanceM <= gym.radiusMeters && here.reason !== "low-accuracy" && here.reason !== "stale" && here.reason !== "jump");
+  if (here.latitude == null) return "";
+  return inside ? gym.name : "Outside studio";
+}
+
 function locationCard() {
   const gym = store.getGym();
-  const fix = state.fix;
-  const maxAccuracy = (cfg.location && cfg.location.maxAccuracyM) || 50;
-  const checking = Boolean(gym && fix && fix.checking);
-  let line = !gym
-    ? "Studio pin is not set. A manager saves the coordinates, or turns on the test override."
-    : `Location is read only when you clock in or out, to see if you are within ${gym.radiusMeters} m of ${gym.name}. It is not tracked during the day.`;
-  let href = "";
-  if (gym && fix && !fix.checking) {
-    if (fix.reason === "on-site") line = `At the studio · ${formatDistance(fix.distanceM)} · accuracy ${Math.round(fix.accuracyM)} m`;
-    else if (fix.reason === "off-site") line = `${formatDistance(fix.distanceM)} from the studio · outside the ${gym.radiusMeters} m pin`;
-    else if (fix.reason === "low-accuracy") line = `GPS accuracy is too weak${fix.accuracyM != null ? ` (${Math.round(fix.accuracyM)} m)` : ""}. Need ${maxAccuracy} m or better.`;
-    else if (fix.reason === "stale") line = "That GPS reading is stale or cached. A fresh fix is required.";
-    else if (fix.reason === "jump") line = "This location jumped too far, too fast, from the last accepted fix.";
-    else if (fix.reason === "denied") line = "Location is blocked for this site. Clock-in needs it.";
-    else if (fix.reason === "timeout") line = "No fresh GPS fix yet.";
-    else if (fix.reason === "unset") line = "Studio pin is not set. A manager saves the latitude, longitude, and radius before anyone can clock in.";
-    else line = "No usable location yet.";
-    if (Number.isFinite(fix.latitude) && Number.isFinite(fix.longitude)) {
-      href = `https://www.google.com/maps?q=${fix.latitude},${fix.longitude}`;
-    }
-  }
+  const here = state.here;
+  const checking = Boolean(here && here.checking);
+  const placeName = herePlaceName(here, gym);
+  const address = here && here.address
+    ? here.address
+    : here && here.latitude != null
+      ? `${Number(here.latitude).toFixed(5)}, ${Number(here.longitude).toFixed(5)}`
+      : "";
+  let line = "Checking where this phone is…";
+  if (!gym) line = "Studio pin is not set. A manager saves the coordinates, or turns on the test override.";
+  else if (!checking && placeName) {
+    line = `You are at ${placeName}${address ? `, ${address}` : ""}${here.distanceM != null ? `, ${formatDistance(here.distanceM)} from pin` : ""}${here.accuracyM != null ? `, accuracy ${Math.round(here.accuracyM)} m` : ""}.`;
+  } else if (!checking) line = "This phone has not shared a location yet.";
+  const href = here && here.latitude != null ? mapsLink(here.latitude, here.longitude) : "";
   const map = href
     ? `<a class="map" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Map of this fix</a>`
     : gym
       ? `<a class="map" href="https://www.google.com/maps?q=${gym.latitude},${gym.longitude}" target="_blank" rel="noopener noreferrer">Studio pin</a>`
       : "";
-  const tone = fix && !fix.checking && fix.reason === "on-site" ? "over" : "strict";
-  const place = gym
-    ? `${gym.name}${gym.area ? ` · ${gym.area}` : ""} · ${gym.radiusMeters} m`
-    : "FitLife Studio · pin not set";
+  const tone = placeName && gym && placeName === gym.name ? "over" : "strict";
+  const kicker = gym ? `${gym.name} · ${gym.radiusMeters} m` : "Studio pin not set";
   return `<section class="loc ${tone}${checking ? " checking" : ""}">
     <div class="loc-top">
-      <p class="loc-kicker">${esc(place)}</p>
+      <p class="loc-kicker">${esc(kicker)}</p>
+      ${gym ? `<button type="button" class="text-btn" data-action="locate">Refresh</button>` : ""}
     </div>
-    <p class="loc-line">${esc(line)}</p>
+    <p class="loc-line">${checking ? `<span class="spinner sm" aria-hidden="true"></span>` : ""}${esc(line)}</p>
     ${map}
   </section>`;
 }
@@ -484,7 +486,8 @@ function renderConfirm() {
       <p class="exact">${esc(formatExact(card.at))}</p>
       ${shiftLine}
       <p class="face confirm-face" aria-hidden="true"><span class="hm">${esc(face.hm)}</span><span class="ampm">${esc(face.ampm)}</span></p>
-      <p class="lede">${esc(card.detail)}</p>
+      <p class="lede">${esc(card.placeLine || card.detail)}</p>
+      ${card.placeLine ? `<p class="fine">${esc(card.detail)}</p>` : ""}
       ${visit}
       <button type="button" class="btn primary" data-action="back">Back to the clock</button>
     </div>`;
@@ -521,7 +524,7 @@ function renderMine() {
   const list = rows.length
     ? rows.map((punch) => `<article class="shift-card static">
         <p class="exact-line"><span>${punch.action === "in" ? "In" : "Out"}</span> ${esc(formatExact(punch.at))}</p>
-        <p class="meta-line">${esc(punch.shiftRole || "Shift")}${punch.blocked ? " · Blocked" : ""}${punch.managerOverride ? " · Manager override" : ""}${punch.onSite ? " · Inside the pin" : punch.gpsReduced ? " · Inside/outside kept, raw GPS removed" : ""}</p>
+        <p class="meta-line">${esc(punchPlaceLine(punch))}</p>
         ${punch.original ? `<p class="fine">Original time kept: ${esc(formatExact(punch.original.at))}</p>` : ""}
         <form class="shift-form" data-action="correct" data-punch="${esc(punch.id)}">
           <label for="fix-${esc(punch.id)}">Ask for a correction</label>
@@ -576,6 +579,7 @@ function renderManager() {
         <span class="person-copy">
           <span class="person-name">${esc(row.person.name)}</span>
           <span class="person-meta">In ${esc(formatExact(row.punch.at))}</span>
+          <span class="person-meta">${esc(punchPlaceLine(row.punch))}</span>
           <span class="person-meta">${esc(role)}${flag ? ` · ${esc(flag)}` : ""} · <span data-elapsed-from="${esc(row.punch.at)}">${esc(formatDuration(row.elapsedMs))}</span> · ${esc(where)}</span>
         </span>
       </li>`;
@@ -597,7 +601,9 @@ function renderManager() {
         <span class="person-name">${esc(personName)} · ${esc(row.shift.role)}</span>
         <span class="person-meta">${esc(formatShiftSpan(row.shift))}</span>
         <span class="person-meta">${esc(inn)}</span>
+        <span class="person-meta">${row.inn ? esc(punchPlaceLine(row.inn)) : ""}</span>
         <span class="person-meta">${esc(out)}${flag ? ` · ${esc(flag)}` : ""}</span>
+        <span class="person-meta">${row.out ? esc(punchPlaceLine(row.out)) : ""}</span>
       </span>
       <b${live}>${esc(row.open && row.inn ? formatDuration(row.visitMs) : hours)}</b>
       <button type="button" class="text-btn danger" data-action="delete-shift" data-id="${esc(row.shift.id)}">${armed ? "Confirm delete" : "Delete"}</button>
@@ -692,7 +698,7 @@ function correctionList() {
     const punch = store.punches().find((row) => row.id === item.punchId);
     return `<form class="shift-form" data-action="amend" data-punch="${esc(item.punchId)}">
       <p><strong>${esc(who ? who.name : "Instructor")}</strong></p>
-      <p class="fine">${punch ? esc(formatExact(punch.at)) : "Record"} · ${esc(item.message)}</p>
+      <p class="fine">${punch ? esc(punchPlaceLine(punch)) : "Record"} · ${esc(item.message)}</p>
       <label>Corrected time <input name="when" type="datetime-local" required></label>
       <label>Reason for the change <input name="reason" maxlength="500" required placeholder="Why the original was wrong"></label>
       <button type="submit" class="btn primary">Save amendment</button>
@@ -708,6 +714,43 @@ function auditList() {
       <span class="what">${esc(row.action)}</span>
       <span class="meta">${esc(row.detail || "")}</span>
     </li>`).join("")}</ol>`;
+}
+
+function fillAddress(id, lat, lon) {
+  reverseGeocode(lat, lon).then((address) => {
+    if (!address) return;
+    const updated = store.setPunchAddress(id, address);
+    if (!updated) return;
+    if (state.confirm && state.confirm.punchId === id) state.confirm.placeLine = punchPlaceLine(updated);
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("input, textarea, select");
+    if (!typing && ["clock", "confirm", "me", "manager"].includes(state.screen)) render();
+  });
+}
+
+async function previewHere() {
+  const seq = ++state.locSeq;
+  state.here = { checking: true };
+  if (state.screen === "clock") render();
+  const loc = await readLocation(8000);
+  if (seq !== state.locSeq || state.screen !== "clock") return;
+  const gym = store.getGym();
+  const who = person();
+  const assessment = assessLocation({
+    fix: loc,
+    gym,
+    anchor: who ? store.lastAnchor(who.id) : null,
+    now: new Date(),
+    rules: cfg.location,
+  });
+  const cached = assessment.latitude != null ? peekAddress(assessment.latitude, assessment.longitude) : "";
+  state.here = { checking: false, ...assessment, address: cached };
+  if (state.screen === "clock") render();
+  if (!cached && assessment.latitude != null) {
+    const address = await reverseGeocode(assessment.latitude, assessment.longitude);
+    if (seq !== state.locSeq) return;
+    state.here = { ...state.here, address: address || "" };
+    if (state.screen === "clock") render();
+  }
 }
 
 function readLocation(timeoutMs) {
@@ -908,7 +951,9 @@ function chosenShift(who, action) {
 function finishPunch(who, action, plan, at, open) {
   const shift = plan.shift;
   const reading = plan.assessment || {};
-  store.addPunch({
+  const gym = store.getGym();
+  const placeName = plan.onSite ? ((gym && gym.name) || "Studio") : "Outside studio";
+  const saved = store.addPunch({
     instructorId: who.id,
     instructorName: who.name,
     action,
@@ -917,6 +962,8 @@ function finishPunch(who, action, plan, at, open) {
     blockReason: plan.allow ? "" : plan.reason,
     onSite: Boolean(plan.onSite),
     managerOverride: Boolean(plan.managerOverride),
+    placeName,
+    address: reading.latitude != null ? peekAddress(reading.latitude, reading.longitude) : "",
     distanceM: reading.distanceM ?? null,
     accuracyM: reading.accuracyM ?? null,
     latitude: reading.latitude ?? null,
@@ -933,8 +980,9 @@ function finishPunch(who, action, plan, at, open) {
     sample: false,
     note: plan.managerOverride ? "Manager override" : "",
   });
-  const gym = store.getGym() || { name: "FitLife Studio", radiusMeters: null, maxAccuracyM: cfg.location && cfg.location.maxAccuracyM };
-  const copy = punchCopy(plan, { ...gym, maxAccuracyM: cfg.location && cfg.location.maxAccuracyM });
+  if (!saved.address && saved.latitude != null) fillAddress(saved.id, saved.latitude, saved.longitude);
+  const gymForCopy = gym || { name: "FitLife Studio", radiusMeters: null, maxAccuracyM: cfg.location && cfg.location.maxAccuracyM };
+  const copy = punchCopy(plan, { ...gymForCopy, maxAccuracyM: cfg.location && cfg.location.maxAccuracyM });
   let visit = "";
   if (plan.allow && action === "out" && open) visit = formatDuration(at.getTime() - new Date(open.at).getTime());
   if (plan.allow && action === "in") visit = "0m";
@@ -947,6 +995,8 @@ function finishPunch(who, action, plan, at, open) {
     at: at.toISOString(),
     visit: plan.allow && action === "out" ? visit : "",
     shiftLine: shift ? `${shift.role} · ${formatShiftSpan(shift)}` : "",
+    placeLine: punchPlaceLine(saved),
+    punchId: saved.id,
   };
   state.locSeq += 1;
   show("confirm", "push");
@@ -1124,6 +1174,10 @@ view.addEventListener("click", (event) => {
     return;
   }
   if (action === "manager-override") return;
+  if (action === "locate") {
+    previewHere();
+    return;
+  }
   if (action === "mine") {
     show("me", "push");
     return;
@@ -1333,6 +1387,7 @@ function boot() {
   state.screen = screen;
   remember("push");
   render();
+  if (screen === "clock") previewHere();
 }
 
 function paintOffline() {

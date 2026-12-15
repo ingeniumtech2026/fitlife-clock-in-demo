@@ -576,6 +576,8 @@ export function buildCsv(punches, allPunches = punches, now = new Date()) {
     "Fix age s",
     "Latitude",
     "Longitude",
+    "Place name",
+    "Address",
     "Sample",
     "Note",
   ];
@@ -605,6 +607,8 @@ export function buildCsv(punches, allPunches = punches, now = new Date()) {
       punch.fixAgeMs == null ? "" : Math.round(punch.fixAgeMs / 1000),
       punch.latitude ?? "",
       punch.longitude ?? "",
+      punch.placeName || "",
+      punch.address || "",
       punch.sample ? "yes" : "no",
       punch.note || "",
     ].map(csvCell).join(","));
@@ -626,6 +630,29 @@ export function redactPunch(punch, now, rawDays = GPS_RAW_DAYS) {
     distanceM: null,
     gpsReduced: true,
   };
+}
+
+export function punchPlaceLine(punch) {
+  if (!punch) return "";
+  const when = formatTime(new Date(punch.at));
+  const verb = punch.blocked
+    ? (punch.action === "in" ? "Clock-in blocked" : "Clock-out blocked")
+    : (punch.action === "in" ? "Clocked in" : "Clocked out");
+  const place = punch.placeName || (punch.onSite ? "Studio" : "Outside studio");
+  const address = punch.address
+    || (punch.latitude != null && punch.longitude != null
+      ? `${Number(punch.latitude).toFixed(5)}, ${Number(punch.longitude).toFixed(5)}`
+      : "");
+  const bits = [`${verb} ${when} at ${place}`];
+  if (address) bits.push(address);
+  if (punch.distanceM != null && !punch.gpsReduced) bits.push(`${formatDistance(punch.distanceM)} from pin`);
+  if (punch.accuracyM != null && !punch.gpsReduced) bits.push(`accuracy ${Math.round(punch.accuracyM)} m`);
+  return bits.join(", ");
+}
+
+export function mapsLink(lat, lon) {
+  if (lat == null || lon == null || Number.isNaN(Number(lat)) || Number.isNaN(Number(lon))) return "";
+  return `https://www.google.com/maps?q=${Number(lat)},${Number(lon)}`;
 }
 
 export function esc(value) {

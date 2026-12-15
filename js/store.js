@@ -17,14 +17,14 @@ import {
   weekBounds,
 } from "./logic.js";
 
-const KEY = "fitlife-clock-demo-v5";
+const KEY = "fitlife-clock-demo-v6";
 const LOCK_FAILS = 5;
 const LOCK_MS = 60 * 1000;
 const MANAGER_MS = 12 * 60 * 60 * 1000;
 
 function emptyState() {
   return {
-    version: 5,
+    version: 6,
     managerOverride: false,
     gym: null,
     customs: [],
@@ -46,6 +46,14 @@ function ymdOf(now, daysAgo) {
 
 function hhmm(hour, minute) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function seedAddress(gym, located) {
+  if (!located) return "";
+  const princess = Math.abs(Number(gym.latitude) - 18.410029) < 0.0002
+    && Math.abs(Number(gym.longitude) - -78.267653) < 0.0002;
+  if (princess) return "Princess Road, Harding Hall, Hanover, Jamaica";
+  return `near ${gym.name || "the studio"}`;
 }
 
 function atLocal(now, daysAgo, hour, minute) {
@@ -97,6 +105,8 @@ export function buildSeed(cfg, now, idFactory) {
       accuracyM: located ? 12 : null,
       latitude: nearLat,
       longitude: nearLng,
+      placeName: located ? (gym.name || "Studio") : "Outside studio",
+      address: seedAddress(gym, located),
       fixAgeMs: 1200,
       speedMps: null,
       shiftId: shift.id,
@@ -158,7 +168,7 @@ export function createStore(cfg, storage = globalThis.localStorage, nowFn = () =
       const raw = storage.getItem(KEY);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      if (!data || data.version !== 5 || !Array.isArray(data.punches) || !Array.isArray(data.shifts)) return null;
+      if (!data || data.version !== 6 || !Array.isArray(data.punches) || !Array.isArray(data.shifts)) return null;
       return data;
     } catch {
       return null;
@@ -526,11 +536,20 @@ export function createStore(cfg, storage = globalThis.localStorage, nowFn = () =
         shiftRole: "",
         timing: "",
         timingMinutes: null,
+        placeName: "",
+        address: "",
         ...fields,
       };
       data.punches.push(record);
       commit();
       return record;
+    },
+    setPunchAddress(id, address) {
+      const punch = data.punches.find((item) => item.id === id);
+      if (!punch || !address || punch.address) return null;
+      punch.address = address;
+      commit();
+      return punch;
     },
     blockedFor(instructorId, now = nowFn()) {
       return data.punches
