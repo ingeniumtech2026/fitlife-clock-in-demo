@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FitLife clock-in</title>
+  <meta name="description" content="FitLife instructor clock-in demo. Sample app by Ingenium Technologies.">
+  <meta name="theme-color" content="#050914">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FitLife Clock">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <div id="splash">
+    <img src="assets/logo.png" alt="">
+    <p>Instructor clock-in</p>
+  </div>
+  <div class="app">
+    <div class="chrome">
+      <div class="demo-bar">Demo · sample content</div>
+      <p id="offline" class="banner bad" hidden role="status">You are offline. Pages already opened still work. A clock-in needs a fresh location fix from the phone.</p>
+      <header class="top">
+        <a class="brand" href="./" aria-label="FitLife home">
+          <img src="assets/logo.png" alt="Fit Life and Fashion International">
+        </a>
+        <time id="live-clock">—</time>
+      </header>
+    </div>
+    <main id="view" tabindex="-1"></main>
+    <div id="live" class="sr" role="status"></div>
+    <footer class="foot">
+      <nav aria-label="More">
+        <a href="privacy/">Privacy notice</a>
+        <a href="terms/">Terms</a>
+        <button type="button" id="manager-link">Manager</button>
+      </nav>
+      <p>Demo built by Ingenium Technologies</p>
+    </footer>
+  </div>
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
