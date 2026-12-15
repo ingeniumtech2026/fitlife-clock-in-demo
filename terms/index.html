@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Terms of use · FitLife clock-in</title>
+  <meta name="description" content="Template terms of use for FitLife instructors using the clock-in demo.">
+  <meta name="theme-color" content="#050914">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="../icons/favicon.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="app">
+    <div class="chrome">
+      <div class="demo-bar">Demo · template, not legal advice</div>
+      <header class="top">
+        <a class="brand" href="../" aria-label="FitLife home">
+          <img src="../assets/logo.png" alt="Fit Life and Fashion International">
+        </a>
+        <time id="live-clock">—</time>
+      </header>
+    </div>
+    <main class="legal">
+      <button type="button" class="text-btn back" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+      <p class="draft">Template · attorney review required · version 2026-12-14.1</p>
+      <h1>Terms of use</h1>
+      <p>Effective 14 December 2026. These terms are a template for instructors who use the FitLife clock-in demo. They are not a contract until FitLife (business name to be confirmed) adopts them, and a Jamaican attorney should review them before real use.</p>
+
+      <h2>1. Who may use it</h2>
+      <p>The app is for adult FitLife instructors clocking their own shifts. Do not enter a child's details.</p>
+
+      <h2>2. Your PIN and your records</h2>
+      <ul>
+        <li>Clock in and out only for yourself. Clocking in for someone else is not allowed and can be treated as a disciplinary matter.</li>
+        <li>Do not share your PIN. A hashed copy is what the app keeps.</li>
+        <li>Do not spoof or fake the phone's GPS. A fake location is a disciplinary matter, and the app may block a fix that jumps impossibly fast or is too coarse to trust.</li>
+        <li>Punch times are the record of attendance. If a time is wrong, ask for a correction in My data. A manager may change it only with a reason, and the original time is kept.</li>
+      </ul>
+
+      <h2>3. Location</h2>
+      <p>You will be asked to allow location only when you clock in or out, to check the studio pin at FitLife @ Princess (18.410029, -78.267653, 150 m) or a pin a manager has saved instead. The app does not track you between punches. The <a href="../privacy/">privacy notice</a> explains the purpose, how long raw coordinates are proposed to be kept, and your rights.</p>
+
+      <h2>4. Disputes</h2>
+      <p>If you disagree with a punch, send a correction request in the app and tell your manager. The proposed rule, to be confirmed, is that the request is looked at within 30 days, in line with the rectification timeline in section 13 of the Data Protection Act, 2020. Pay disputes follow FitLife's own grievance steps, which are still to be named in the staff handbook.</p>
+
+      <h2>5. This demo</h2>
+      <p>Sample names and PINs are fictional. Records stay on the phone. Do not use this demo as the system of record for real wages until the policies are approved and a proper host and controller are in place.</p>
+      <p class="dated">Template · version 2026-12-14.1 · effective 14 December 2026</p>
+      <p><button type="button" class="text-btn back" id="back-foot">Back</button></p>
+    </main>
+    <footer class="foot">
+      <p>Demo built by Ingenium Technologies</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var node = document.getElementById("live-clock");
+      if (!node) return;
+      var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Jamaica", hour: "numeric", minute: "2-digit" });
+      var tick = function () { node.textContent = fmt.format(new Date()); };
+      tick();
+      setInterval(tick, 1000);
+    })();
+    (function () {
+      function back() {
+        if (history.length > 1) history.back();
+        else location.href = "../";
+      }
+      document.getElementById("back").addEventListener("click", back);
+      document.getElementById("back-foot").addEventListener("click", back);
+    })();
+  </script>
+</body>
+</html>
