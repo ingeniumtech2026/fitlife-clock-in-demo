@@ -1,4 +1,4 @@
-const CACHE = "fitlife-clock-v5";
+const CACHE = "fitlife-clock-v6";
 const ROOT = new URL("./", self.location);
 const SHELL = [
   "",
@@ -10,6 +10,7 @@ const SHELL = [
   "js/logic.js",
   "js/store.js",
   "js/pin.js",
+  "js/geocode.js",
   "config.js",
   "assets/logo.png",
   "manifest.webmanifest",
