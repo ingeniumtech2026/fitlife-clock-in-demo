@@ -35,9 +35,9 @@ window.FITLIFE_CLOCK = {
     payrollYearsAfterEmployment: 7,
   },
   instructors: [
-    { id: "alex", name: "Alex Sample", pin: "1234" },
-    { id: "blair", name: "Blair Sample", pin: "2468" },
-    { id: "casey", name: "Casey Sample", pin: "1357" },
-    { id: "drew", name: "Drew Sample", pin: "8024" },
+    { id: "alex", name: "Alex Sample", pin: "2818" },
+    { id: "blair", name: "Blair Sample", pin: "2818" },
+    { id: "casey", name: "Casey Sample", pin: "2818" },
+    { id: "drew", name: "Drew Sample", pin: "2818" },
   ],
 };
