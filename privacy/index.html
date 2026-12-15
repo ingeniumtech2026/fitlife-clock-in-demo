@@ -38,7 +38,7 @@
         <li>Your name, as you pick or type it.</li>
         <li>A 4-digit PIN, stored only as a salted hash. The digits are not kept.</li>
         <li>Clock-in and clock-out times, the shift they belong to, and whether you were early, on time, or late against that shift.</li>
-        <li>Location only at the moment you tap Clock in or Clock out: latitude, longitude, accuracy, and distance from the studio pin, plus whether the fix was inside the pin. The app does not watch your location in the background and does not track you between punches.</li>
+        <li>Location when you open the clock screen, and again at the moment you tap Clock in or Clock out: latitude, longitude, accuracy, and distance from the studio pin, plus whether the fix was inside the pin. The clock screen also looks up a street address for that fix (reverse geocoding via OpenStreetMap Nominatim). The app does not watch your location in the background and does not track you between those checks. Nominatim receives the coordinates of that fix so it can return an address. Results are cached on this phone.</li>
         <li>The time you accepted this notice, and the policy version you accepted.</li>
         <li>Correction requests you send, and any later amendment. The original punch is kept.</li>
         <li>A short audit note when a manager changes a pin, turns on a test override, exports a file, or amends a record.</li>
